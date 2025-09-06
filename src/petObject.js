@@ -11,7 +11,6 @@ class Pet {
         this.priceMinLvl = priceMinLvl;
         this.priceMaxLvl = priceMaxLvl;
         this.coinPerXp = calcCoinPerXp(priceMinLvl, priceMaxLvl, this.rarity);
-        this.item = {};
     }
 }
 
@@ -87,7 +86,8 @@ function queryPetList(rarity, name, level){
 
 function queryPetProfit(rarity, name){
     const formatedRarity = rarity.toUpperCase();
-    const formatedName = capitalizeWords(name)
+    const formatedName = capitalizeWords(name);
+    const key = `${formatedRarity} ${formatedName}`;
 
     if(queryPetList(rarity, name) !== false){
         const matchingLvlOne = queryPetList(rarity, name, 1).matchingPets;
@@ -102,6 +102,7 @@ function queryPetProfit(rarity, name){
             : Infinity;
 
         const pet = new Pet(formatedName, formatedRarity, minPriceOne, minPriceMax);
+
         return pet;
     }else {
         return Infinity;
@@ -109,12 +110,38 @@ function queryPetProfit(rarity, name){
 }
 
 
-function calcCoinPerXp(priceMinLvl, priceMaxLvl, rarity){
-    if(rarity === 'LEGENDARY'){
-        return((priceMaxLvl - priceMinLvl) / XP_TO_MAX_LEGEN)
-    }else if(rarity === 'EPIC'){
-        return((priceMaxLvl - priceMinLvl) / XP_TO_MAX_EPIC)
+function getAllProfits(petList){
+    let calculatedProfits = [];
+
+    for(const key in petList){
+        const petGroup = petList[key];
+        const petProfit = queryPetProfit(petGroup.rarity, petGroup.name);
+        const pet = `${petGroup.rarity} ${petGroup.name}`
+        if(petProfit.coinPerXp !== -Infinity){
+            calculatedProfits.push(petProfit);
+        }
     }
+
+    calculatedProfits.sort((a, b) => b.coinPerXp - a.coinPerXp);
+
+    return calculatedProfits;
+}
+
+
+function calcCoinPerXp(priceMinLvl, priceMaxLvl, rarity){
+    let calc = 0;
+    if(rarity === 'LEGENDARY'){
+        calc = (priceMaxLvl - priceMinLvl) / XP_TO_MAX_LEGEN;
+        if(calc === Infinity || calc === -Infinity) {
+            return -Infinity;
+        }
+    }else if(rarity === 'EPIC'){
+        calc = (priceMaxLvl - priceMinLvl) / XP_TO_MAX_EPIC;
+        if(calc === Infinity || calc === -Infinity) {
+            return -Infinity;
+        }
+    }
+    return calc
 }
 
 
@@ -138,4 +165,13 @@ function capitalizeWords(str) {
 }
 
 
-export { PetList, getPetLists, addPet, queryPetList, queryPetProfit, setPetLists, slimAuction };
+function parsePetInfo(item){
+    const match = (item.item_name).match(/\[Lvl (\d+)\]\s+(.+)/);
+    const lvl = match[1];
+    const name = match[2];
+    const tier = item.tier;
+
+    return [lvl, capitalizeWords(name), tier.toUpperCase()];
+}
+
+export { PetList, getPetLists, addPet, getAllProfits, setPetLists, slimAuction };
