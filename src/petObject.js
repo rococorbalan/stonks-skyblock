@@ -2,6 +2,7 @@
 
 const XP_TO_MAX_EPIC = 18608500;
 const XP_TO_MAX_LEGEN = 25353230;
+const XP_TO_MAX_MYTHIC = 25353230;
 
 
 class Pet {
@@ -131,6 +132,12 @@ function calcCoinPerXp(priceMinLvl, priceMaxLvl, rarity){
         }
     }else if(rarity === 'EPIC'){
         calc = (priceMaxLvl - priceMinLvl) / XP_TO_MAX_EPIC;
+        if(calc === Infinity || calc === -Infinity) {
+            return -Infinity;
+        }
+    }
+    else if(rarity === 'MYTHIC'){
+        calc = (priceMaxLvl - priceMinLvl) / XP_TO_MAX_MYTHIC;
         if(calc === Infinity || calc === -Infinity) {
             return -Infinity;
         }
