@@ -1,5 +1,5 @@
 // fetch.js
-import { PetList, addPet, getPetLists, setPetList, setPetLists, slimAuction } from "./petObject";
+import { PetList, addPet, getAllProfits, getPetLists, getStorageProfit, setStorageProfit, slimAuction } from "./petObject";
 import { checkFetchTime, getAuctionCache, updateAuctionCache } from "./cacheHandler";
 
 
@@ -48,11 +48,10 @@ async function getAllAuction(){
     
     totalPages = data.totalPages;
     const now = Date.now();
-    const cacheList = sessionStorage.getItem("petLists");
+    const cacheList = getStorageProfit();
     if (cacheList) {
         try {
-            setPetLists(JSON.parse(cacheList));
-            console.log("Cache:", getPetLists());
+            console.log("Cache:", cacheList);
         } catch (err) {
             console.error("Failed to parse auction cache:", err);
         }
@@ -63,7 +62,9 @@ async function getAllAuction(){
             await getAuctionPage(i);
         }
         updateAuctionCache(now);
-        console.log(getPetLists());
+        let calculatedProfits = getAllProfits(getPetLists());
+        setStorageProfit(calculatedProfits);
+        console.log(calculatedProfits);
     }
 }
 

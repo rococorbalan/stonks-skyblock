@@ -42,12 +42,6 @@ function addPet(item) {
         petLists[key] = new PetList(petName, item.tier);
     }
     petLists[key].tryAddPet(item);
-    updatePetLists(petLists);
-}
-
-
-function updatePetLists(list){
-    sessionStorage.setItem("petLists", JSON.stringify(list));
 }
 
 
@@ -174,4 +168,27 @@ function parsePetInfo(item){
     return [lvl, capitalizeWords(name), tier.toUpperCase()];
 }
 
-export { PetList, getPetLists, addPet, getAllProfits, setPetLists, slimAuction };
+
+function setStorageProfit(profits){
+    localStorage.setItem('profits', JSON.stringify(profits));
+}
+
+function getStorageProfit() {
+    let calculatedProfits = JSON.parse(localStorage.getItem('profits'), (key, value) => {
+        if (
+            value && typeof value === 'object' &&
+            'name' in value &&
+            'rarity' in value &&
+            'priceMinLvl' in value &&
+            'priceMaxLvl' in value
+        ) {
+            const pet = new Pet(value.name, value.rarity, value.priceMinLvl, value.priceMaxLvl);
+            return pet;
+        }
+        return value;
+    });
+    return calculatedProfits;
+}
+
+
+export { PetList, getPetLists, addPet, getAllProfits, setPetLists, slimAuction, setStorageProfit, getStorageProfit };
